@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend Service
+  api:
+    build:
+      context: ../services/api
+      dockerfile: Dockerfile
+    container_name: smart-capture-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - CORS_ORIGINS=["*"]
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - api-uploads:/app/uploads
+    networks:
+      - smart-capture-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  # Optional: Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: smart-capture-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - smart-capture-network
+    restart: unless-stopped
+
+  # Optional: PostgreSQL for metadata storage
+  postgres:
+    image: postgres:15-alpine
+    container_name: smart-capture-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=smartcapture
+      - POSTGRES_PASSWORD=smartcapture
+      - POSTGRES_DB=smartcapture
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - smart-capture-network
+    restart: unless-stopped
+
+  # Optional: MinIO for object storage
+  minio:
+    image: minio/minio:latest
+    container_name: smart-capture-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio-data:/data
+    networks:
+      - smart-capture-network
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+volumes:
+  api-uploads:
+    driver: local
+  redis-data:
+    driver: local
+  postgres-data:
+    driver: local
+  minio-data:
+    driver: local
+
+networks:
+  smart-capture-network:
+    driver: bridge
