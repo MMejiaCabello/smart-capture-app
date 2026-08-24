@@ -196,6 +196,56 @@ class _CaptureScreenState extends State<CaptureScreen>
     _captureService.updateImage(image);
   }
 
+  /// Reactiva el stream de imágenes después de tomar una foto fija.
+  ///
+  /// Alternar `stopImageStream()` -> `takePicture()` -> `startImageStream()`
+  /// obliga al hardware de cámara a reconfigurar dos veces la sesión de
+  /// captura. En varios dispositivos Android esa reconfiguración tarda o
+  /// se traba, dejando el `CameraPreview` congelado con el último frame o
+  /// en negro (sin ningún error visible). Por eso: se da un pequeño margen
+  /// para que la sesión anterior se libere, se aplica un timeout a
+  /// `startImageStream`, y si no responde se cae a una reinicialización
+  /// completa del controlador en vez de dejar la vista atascada.
+  Future<void> _restartPreviewStream() async {
+    if (kIsWeb || _cameraController == null) return;
+
+    await Future.delayed(const Duration(milliseconds: 250));
+
+    try {
+      await _cameraController!
+          .startImageStream(_onCameraImage)
+          .timeout(const Duration(seconds: 4));
+    } catch (e) {
+      // La sesión de cámara no respondió a tiempo: reinicializar por
+      // completo en vez de dejar la pantalla congelada/negra.
+      await _reinitializeCamera();
+    }
+  }
+
+  /// Reinicializa el controlador de cámara desde cero.
+  ///
+  /// Se usa como último recurso cuando la sesión queda en un estado
+  /// inconsistente tras una captura (ver [_restartPreviewStream]). Al
+  /// crear un controlador nuevo se genera una textura nueva para
+  /// [CameraPreview], lo que recupera la vista previa aunque la anterior
+  /// haya quedado congelada. Mientras se reinicializa, `_buildBody()`
+  /// muestra el estado de carga ("Iniciando cámara...") en vez de dejar
+  /// la pantalla sin ningún indicio de que algo se está resolviendo.
+  Future<void> _reinitializeCamera() async {
+    await _qualitySubscription?.cancel();
+    _qualitySubscription = null;
+    _captureService.stopAnalysis();
+
+    await _cameraController?.dispose();
+    _cameraController = null;
+
+    if (mounted) {
+      setState(() => _isCameraInitialized = false);
+    }
+
+    await _initializeCamera();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -649,6 +699,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         imagePath = 'web_simulation_${DateTime.now().millisecondsSinceEpoch}';
       } else {
         await _cameraController!.stopImageStream();
+        _captureService.clearCurrentImage();
         final XFile photo = await _cameraController!.takePicture();
         final directory = await getApplicationDocumentsDirectory();
         final fileName = 'page_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -673,7 +724,6 @@ class _CaptureScreenState extends State<CaptureScreen>
         setState(() {
           _document = _document.addPage(page);
           _pagesCaptured++;
-          _isCapturing = false;
         });
 
         final isComplete = _document.pageCount >= ItseActaPages.totalPages;
@@ -690,18 +740,25 @@ class _CaptureScreenState extends State<CaptureScreen>
 
         if (isComplete) {
           // Auto-navegar a revisión al completar las 4 hojas
+          if (mounted) setState(() => _isCapturing = false);
           await Future.delayed(const Duration(milliseconds: 800));
           if (mounted) _finishCapture();
           return;
         }
 
+        // Se mantiene _isCapturing = true (spinner en el botón) hasta que
+        // la vista previa vuelve a estar lista, en vez de "soltar" la UI
+        // como disponible mientras la cámara aún se reconfigura.
         if (!kIsWeb) {
-          await _cameraController!.startImageStream(_onCameraImage);
+          await _restartPreviewStream();
+        }
+
+        if (mounted) {
+          setState(() => _isCapturing = false);
         }
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isCapturing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al capturar: $e'),
@@ -709,7 +766,10 @@ class _CaptureScreenState extends State<CaptureScreen>
           ),
         );
         if (!kIsWeb) {
-          await _cameraController!.startImageStream(_onCameraImage);
+          await _restartPreviewStream();
+        }
+        if (mounted) {
+          setState(() => _isCapturing = false);
         }
       }
     }

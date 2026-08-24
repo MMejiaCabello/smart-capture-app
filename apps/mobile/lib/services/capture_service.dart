@@ -83,6 +83,16 @@ class CaptureService {
     _currentImage = image;
   }
 
+  /// Limpia la referencia al último frame recibido.
+  ///
+  /// Debe llamarse cuando se detiene el `imageStream` de la cámara (por
+  /// ejemplo, justo antes de tomar una foto fija) para evitar que el
+  /// análisis periódico siga evaluando un frame obsoleto mientras la
+  /// sesión de cámara se reconfigura.
+  void clearCurrentImage() {
+    _currentImage = null;
+  }
+
   /// Realiza un análisis de calidad
   Future<void> _performAnalysis() async {
     if (_currentImage == null || _analyzer == null) return;
