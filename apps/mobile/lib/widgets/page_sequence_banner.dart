@@ -114,11 +114,12 @@ class _StepDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: isCurrent
-            ? Border.all(color: Colors.white, width: 2)
-            : null,
+        border: isCurrent ? Border.all(color: Colors.white, width: 2) : null,
         boxShadow: isCurrent
-            ? [BoxShadow(color: AppColors.techCyan.withOpacity(0.5), blurRadius: 6)]
+            ? [
+                BoxShadow(
+                    color: AppColors.techCyan.withOpacity(0.5), blurRadius: 6)
+              ]
             : null,
       ),
       child: Center(child: child),
@@ -136,9 +137,7 @@ class _StepConnector extends StatelessWidget {
     return Container(
       width: 22,
       height: 2,
-      color: filled
-          ? AppColors.qualityGood
-          : Colors.white.withOpacity(0.25),
+      color: filled ? AppColors.qualityGood : Colors.white.withOpacity(0.25),
     );
   }
 }
@@ -181,7 +180,8 @@ class PageInstructionCard extends StatelessWidget {
             children: info.keyTexts
                 .map(
                   (text) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.techCyan.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(4),

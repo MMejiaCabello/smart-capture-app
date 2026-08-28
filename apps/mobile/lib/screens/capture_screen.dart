@@ -1,5 +1,5 @@
 /// Pantalla de captura - PANTALLA PRINCIPAL.
-/// 
+///
 /// Esta es la pantalla más importante de la aplicación. Proporciona:
 /// - Vista previa de la cámara en tiempo real
 /// - Marco de documento superpuesto (CustomPainter)
@@ -44,25 +44,25 @@ class _CaptureScreenState extends State<CaptureScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   /// Controlador de la cámara
   CameraController? _cameraController;
-  
+
   /// Lista de cámaras disponibles
   List<CameraDescription> _cameras = [];
-  
+
   /// Indica si la cámara está inicializada
   bool _isCameraInitialized = false;
-  
+
   /// Indica si hay error de cámara
   String? _cameraError;
-  
+
   /// Servicio de análisis de calidad
   final CaptureService _captureService = CaptureService();
-  
+
   /// Estado de calidad actual
   CaptureQuality _currentQuality = CaptureQuality.initial();
-  
+
   /// Suscripción al stream de calidad
   StreamSubscription<CaptureQuality>? _qualitySubscription;
-  
+
   /// Indica si se está procesando una captura
   bool _isCapturing = false;
 
@@ -579,13 +579,16 @@ class _CaptureScreenState extends State<CaptureScreen>
         IconButton(
           onPressed: onPressed,
           icon: Icon(icon),
-          color: onPressed != null ? Colors.white : Colors.white.withOpacity(0.3),
+          color:
+              onPressed != null ? Colors.white : Colors.white.withOpacity(0.3),
           iconSize: 28,
         ),
         Text(
           label,
           style: TextStyle(
-            color: onPressed != null ? Colors.white : Colors.white.withOpacity(0.3),
+            color: onPressed != null
+                ? Colors.white
+                : Colors.white.withOpacity(0.3),
             fontSize: AppDimensions.fontSizeS,
           ),
         ),
@@ -643,7 +646,8 @@ class _CaptureScreenState extends State<CaptureScreen>
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     strokeWidth: 2,
                   )
-                : const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 30),
+                : const Icon(Icons.camera_alt_rounded,
+                    color: Colors.white, size: 30),
           ),
         ),
       ),
@@ -654,8 +658,7 @@ class _CaptureScreenState extends State<CaptureScreen>
       builder: (context, child) {
         final pulseOpacity =
             isActive && isReady ? 0.45 * (1.0 - _pulseController.value) : 0.0;
-        final pulseScale =
-            isActive ? 1.0 + _pulseController.value * 0.38 : 1.0;
+        final pulseScale = isActive ? 1.0 + _pulseController.value * 0.38 : 1.0;
 
         return Stack(
           alignment: Alignment.center,
@@ -684,7 +687,9 @@ class _CaptureScreenState extends State<CaptureScreen>
 
   /// Captura una imagen (real en Android/iOS, simulada en web)
   Future<void> _captureImage() async {
-    if (!kIsWeb && (_cameraController == null || !_cameraController!.value.isInitialized)) {
+    if (!kIsWeb &&
+        (_cameraController == null ||
+            !_cameraController!.value.isInitialized)) {
       return;
     }
 
@@ -733,7 +738,8 @@ class _CaptureScreenState extends State<CaptureScreen>
             content: Text(isComplete
                 ? '✓ Hoja $capturedPageNumber capturada — ¡acta completa!'
                 : '✓ Hoja $capturedPageNumber de ${ItseActaPages.totalPages} capturada'),
-            backgroundColor: isComplete ? AppColors.qualityGood : AppColors.success,
+            backgroundColor:
+                isComplete ? AppColors.qualityGood : AppColors.success,
             duration: const Duration(seconds: 2),
           ),
         );

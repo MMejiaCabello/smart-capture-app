@@ -1,5 +1,5 @@
 /// Pantalla de revisión de páginas capturadas.
-/// 
+///
 /// Esta pantalla permite al usuario revisar las páginas capturadas,
 /// aprobarlas, volver a capturar o eliminar páginas individuales.
 library;
@@ -28,10 +28,10 @@ class ReviewPagesScreen extends StatefulWidget {
 class _ReviewPagesScreenState extends State<ReviewPagesScreen> {
   /// Documento actual (puede cambiar al eliminar/retomar páginas)
   late Document _document;
-  
+
   /// Página actualmente seleccionada para vista previa
   int _currentPageIndex = 0;
-  
+
   /// Modo de revisión (grid o detalle)
   bool _isGridView = true;
 
@@ -306,7 +306,8 @@ class _ReviewPagesScreenState extends State<ReviewPagesScreen> {
                     isComplete
                         ? Icons.check_circle_outline
                         : Icons.warning_amber_rounded,
-                    color: isComplete ? AppColors.qualityGood : AppColors.warning,
+                    color:
+                        isComplete ? AppColors.qualityGood : AppColors.warning,
                     size: 20,
                   ),
                   const SizedBox(width: AppDimensions.paddingS),
@@ -439,9 +440,10 @@ class _ReviewPagesScreenState extends State<ReviewPagesScreen> {
     if (confirm == true && mounted) {
       setState(() {
         _document = _document.removePage(_document.pages[index].id);
-        
+
         // Ajustar índice si es necesario
-        if (_currentPageIndex >= _document.pageCount && _document.pageCount > 0) {
+        if (_currentPageIndex >= _document.pageCount &&
+            _document.pageCount > 0) {
           _currentPageIndex = _document.pageCount - 1;
         }
       });
@@ -549,7 +551,8 @@ class _PageGridItem extends StatelessWidget {
                 left: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   color: Colors.black.withOpacity(0.55),
                   child: Text(
                     pageName!,

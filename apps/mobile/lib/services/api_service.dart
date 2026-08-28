@@ -1,5 +1,5 @@
 /// Servicio de API para comunicación con el backend.
-/// 
+///
 /// Este servicio maneja todas las peticiones HTTP al servidor backend,
 /// incluyendo la creación de documentos, subida de imágenes y consulta
 /// de estado.
@@ -125,11 +125,14 @@ class ApiService {
     } else if (statusCode == 403) {
       throw ApiException('Acceso denegado', statusCode: statusCode, body: body);
     } else if (statusCode == 404) {
-      throw ApiException('Recurso no encontrado', statusCode: statusCode, body: body);
+      throw ApiException('Recurso no encontrado',
+          statusCode: statusCode, body: body);
     } else if (statusCode >= 500) {
-      throw ApiException('Error del servidor', statusCode: statusCode, body: body);
+      throw ApiException('Error del servidor',
+          statusCode: statusCode, body: body);
     } else {
-      throw ApiException('Error desconocido', statusCode: statusCode, body: body);
+      throw ApiException('Error desconocido',
+          statusCode: statusCode, body: body);
     }
   }
 

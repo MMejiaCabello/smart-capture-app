@@ -1,5 +1,5 @@
 /// Pantalla de resumen y envío.
-/// 
+///
 /// Esta pantalla muestra un resumen completo del documento antes de
 /// enviarlo al servidor, incluyendo todos los datos y páginas capturadas.
 library;
@@ -7,7 +7,6 @@ library;
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/document.dart';
-import '../models/ocr_result.dart';
 import '../services/fps_actas_service.dart';
 import '../utils/constants.dart';
 import 'home_screen.dart';
@@ -18,9 +17,15 @@ class SummarySubmitScreen extends StatefulWidget {
   /// Documento a enviar
   final Document document;
 
+  /// Servicio de envío, inyectable para pruebas de widget. En uso normal
+  /// se crea uno con las dependencias reales (sesión de [AuthService],
+  /// etc.).
+  final FpsActasService? fpsService;
+
   const SummarySubmitScreen({
     super.key,
     required this.document,
+    this.fpsService,
   });
 
   @override
@@ -28,10 +33,12 @@ class SummarySubmitScreen extends StatefulWidget {
 }
 
 class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
-  final FpsActasService _fpsService = FpsActasService();
+  late final FpsActasService _fpsService =
+      widget.fpsService ?? FpsActasService();
 
   bool _isSubmitting = false;
-  
+  String _uploadProgressMessage = '';
+
   /// Página seleccionada para vista previa
   int? _selectedPageIndex;
 
@@ -59,22 +66,22 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
         children: [
           // Encabezado
           _buildHeader(),
-          
+
           const SizedBox(height: AppDimensions.paddingL),
-          
+
           // Información del documento
           _buildDocumentInfo(),
-          
+
           const SizedBox(height: AppDimensions.paddingL),
-          
+
           // Vista previa de páginas
           _buildPagesPreview(),
-          
+
           const SizedBox(height: AppDimensions.paddingL),
-          
+
           // Resumen de calidad
           _buildQualitySummary(),
-          
+
           const SizedBox(height: AppDimensions.paddingXL),
         ],
       ),
@@ -147,27 +154,23 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
               ),
             ),
             const Divider(height: AppDimensions.paddingL),
-            
             _buildInfoRow(
               icon: Icons.store_outlined,
               label: AppStrings.labelStoreId,
               value: widget.document.storeId,
             ),
             const SizedBox(height: AppDimensions.paddingM),
-            
             _buildInfoRow(
               icon: Icons.business_outlined,
               label: AppStrings.labelStoreName,
               value: widget.document.storeName,
             ),
             const SizedBox(height: AppDimensions.paddingM),
-            
             _buildInfoRow(
               icon: Icons.location_on_outlined,
               label: AppStrings.labelMunicipality,
               value: widget.document.municipality,
             ),
-            
             if (widget.document.notes.isNotEmpty) ...[
               const SizedBox(height: AppDimensions.paddingM),
               _buildInfoRow(
@@ -261,7 +264,7 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
               ],
             ),
             const Divider(height: AppDimensions.paddingL),
-            
+
             // Lista horizontal de miniaturas
             SizedBox(
               height: 120,
@@ -271,7 +274,8 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
                 itemBuilder: (context, index) {
                   final page = widget.document.pages[index];
                   return Padding(
-                    padding: const EdgeInsets.only(right: AppDimensions.paddingS),
+                    padding:
+                        const EdgeInsets.only(right: AppDimensions.paddingS),
                     child: InkWell(
                       onTap: () {
                         setState(() {
@@ -282,7 +286,8 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
                       child: Container(
                         width: 80,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusS),
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radiusS),
                           border: Border.all(
                             color: page.qualityScore >= 0.8
                                 ? AppColors.qualityGood
@@ -291,7 +296,8 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
                           ),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusS - 2),
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radiusS - 2),
                           child: Image.file(
                             File(page.imagePath),
                             fit: BoxFit.cover,
@@ -316,7 +322,9 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
   Widget _buildQualitySummary() {
     final avgQuality = widget.document.pages.isEmpty
         ? 0.0
-        : widget.document.pages.map((p) => p.qualityScore).reduce((a, b) => a + b) /
+        : widget.document.pages
+                .map((p) => p.qualityScore)
+                .reduce((a, b) => a + b) /
             widget.document.pageCount;
 
     final qualityColor = avgQuality >= 0.8
@@ -339,7 +347,6 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
               ),
             ),
             const Divider(height: AppDimensions.paddingL),
-            
             Row(
               children: [
                 // Indicador circular de calidad
@@ -368,9 +375,9 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(width: AppDimensions.paddingL),
-                
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,9 +455,9 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: AppDimensions.paddingM),
-            
+
             // Botón de envío
             SizedBox(
               width: double.infinity,
@@ -458,19 +465,27 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
               child: ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitDocument,
                 child: _isSubmitting
-                    ? const Row(
+                    ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           ),
-                          SizedBox(width: AppDimensions.paddingM),
-                          Text('Enviando...'),
+                          const SizedBox(width: AppDimensions.paddingM),
+                          Flexible(
+                            child: Text(
+                              _uploadProgressMessage.isEmpty
+                                  ? 'Preparando...'
+                                  : _uploadProgressMessage,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       )
                     : const Row(
@@ -492,7 +507,7 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
   /// Muestra vista previa de una página
   void _showPagePreview(int index) {
     final page = widget.document.pages[index];
-    
+
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -535,9 +550,18 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
 
   /// Envía el documento al servicio externo fps-web-ms-actas-itse.
   Future<void> _submitDocument() async {
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _uploadProgressMessage = 'Validando las 4 páginas...';
+    });
 
-    final ocrResult = await _fpsService.submitDocument(widget.document);
+    final ocrResult = await _fpsService.submitDocument(
+      widget.document,
+      onProgress: (progress) {
+        if (!mounted) return;
+        setState(() => _uploadProgressMessage = progress.message);
+      },
+    );
 
     if (!mounted) return;
 
@@ -562,7 +586,10 @@ class _SummarySubmitScreenState extends State<SummarySubmitScreen> {
         (route) => route.isFirst,
       );
     } else {
-      setState(() => _isSubmitting = false);
+      setState(() {
+        _isSubmitting = false;
+        _uploadProgressMessage = '';
+      });
 
       Navigator.push(
         context,

@@ -29,7 +29,8 @@ class DocumentFramePainter extends CustomPainter {
       maxHeight * AppDimensions.documentAspectRatio,
     );
     final frameHeight = frameWidth / AppDimensions.documentAspectRatio;
-    return Rect.fromCenter(center: center, width: frameWidth, height: frameHeight);
+    return Rect.fromCenter(
+        center: center, width: frameWidth, height: frameHeight);
   }
 
   @override
@@ -111,7 +112,8 @@ class DocumentFramePainter extends CustomPainter {
         ],
         stops: const [0.0, 0.15, 0.85, 1.0],
       ).createShader(Rect.fromLTWH(rect.left, lineY - 3, rect.width, 6));
-    canvas.drawLine(Offset(rect.left, lineY), Offset(rect.right, lineY), glowPaint);
+    canvas.drawLine(
+        Offset(rect.left, lineY), Offset(rect.right, lineY), glowPaint);
 
     // Core line
     final linePaint = Paint()
@@ -127,7 +129,8 @@ class DocumentFramePainter extends CustomPainter {
         ],
         stops: const [0.0, 0.1, 0.5, 0.9, 1.0],
       ).createShader(Rect.fromLTWH(rect.left, lineY - 1, rect.width, 2));
-    canvas.drawLine(Offset(rect.left, lineY), Offset(rect.right, lineY), linePaint);
+    canvas.drawLine(
+        Offset(rect.left, lineY), Offset(rect.right, lineY), linePaint);
   }
 
   @override
@@ -173,9 +176,8 @@ class _DocumentOverlayState extends State<DocumentOverlay>
 
   @override
   Widget build(BuildContext context) {
-    final frameColor = widget.quality.canCapture
-        ? AppColors.qualityGood
-        : AppColors.techCyan;
+    final frameColor =
+        widget.quality.canCapture ? AppColors.qualityGood : AppColors.techCyan;
 
     return AnimatedBuilder(
       animation: _scanAnimation,
@@ -203,8 +205,10 @@ class DocumentGuideLines extends StatelessWidget {
           constraints.maxWidth / 2,
           constraints.maxHeight / 2,
         );
-        final maxWidth = constraints.maxWidth - (AppDimensions.documentFrameMargin * 2);
-        final maxHeight = constraints.maxHeight - (AppDimensions.documentFrameMargin * 4);
+        final maxWidth =
+            constraints.maxWidth - (AppDimensions.documentFrameMargin * 2);
+        final maxHeight =
+            constraints.maxHeight - (AppDimensions.documentFrameMargin * 4);
         final frameWidth = math.min(
           maxWidth,
           maxHeight * AppDimensions.documentAspectRatio,

@@ -55,7 +55,8 @@ class _SetupScreenState extends State<SetupScreen> {
   Future<void> _guardarYContinuar() async {
     if (_seleccionado == null) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('local_configurado', jsonEncode(_seleccionado!.toJson()));
+    await prefs.setString(
+        'local_configurado', jsonEncode(_seleccionado!.toJson()));
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
@@ -169,7 +170,8 @@ class _SetupScreenState extends State<SetupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppDimensions.paddingS),
+              padding:
+                  const EdgeInsets.symmetric(vertical: AppDimensions.paddingS),
               child: Text(
                 entry.key,
                 style: const TextStyle(

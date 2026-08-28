@@ -83,6 +83,43 @@ flutter pub get
 flutter run
 ```
 
+---
+
+## 🖥️ Desarrollo local del app móvil
+
+### Simular diseño móvil en la laptop
+
+Corre el app en Chrome y usa las DevTools para simular un teléfono:
+
+```bash
+cd apps/mobile
+flutter run -d chrome
+```
+
+Una vez abierto, presiona `F12` → ícono de dispositivo (o `Ctrl+Shift+M`) → selecciona el modelo (ej. Pixel 7).
+
+> La cámara no funciona en Chrome, pero el login, la home y toda la UI sí son navegables.
+
+### Ver cambios en el celular conectado por USB
+
+Con el teléfono conectado via USB y depuración USB activada:
+
+```bash
+# Verificar que Flutter detecta el dispositivo
+flutter devices
+
+# Correr en el celular
+flutter run -d <device-id>
+```
+
+Una vez corriendo, los cambios se aplican desde la terminal sin reiniciar:
+
+| Tecla | Acción | Cuándo usarla |
+|-------|--------|---------------|
+| `r` | Hot reload | Cambios de UI (widgets, colores, textos) — instantáneo |
+| `R` | Hot restart | Cambios en lógica, estado inicial, modelos |
+| `q` | Salir | Detener el proceso |
+
 ### Run Tests
 
 ```bash
@@ -262,3 +299,90 @@ MIT License - See LICENSE file for details
 ---
 
 Built with ❤️ for intelligent document capture
+
+---
+
+## Integración móvil con ITSE
+
+El aplicativo móvil funciona como una entrada adicional al flujo existente de
+ITSE. El teléfono no se conecta directamente a Google Cloud Storage ni incluye
+credenciales de GCP.
+
+### Flujo definitivo
+
+```text
+Administrador asigna usuario/local en ITSE
+                    ↓
+El operador inicia sesión en el celular
+                    ↓
+GET /mobile/config devuelve el local asignado
+                    ↓
+El operador confirma el local una sola vez
+                    ↓
+Captura las páginas 1, 2, 3 y 4 del acta
+                    ↓
+El móvil crea un PDF único de cuatro páginas
+                    ↓
+POST /smart-capture/upload envía el PDF y metadata
+                    ↓
+ITSE almacena en GCS y ejecuta la extracción
+                    ↓
+El resultado aparece en "Actas procesadas"
+```
+
+El local configurado por el administrador de ITSE es la fuente de verdad. El
+operador no debe seleccionar libremente otro local desde el aplicativo. La
+configuración confirmada se guarda en el teléfono y se vuelve a validar contra
+`/mobile/config` al iniciar una sesión.
+
+Las cuatro fotografías pertenecen a una sola acta. Por eso el aplicativo debe
+generar un PDF de cuatro páginas y ejecutar una sola carga. Enviar cuatro JPG
+independientes podría producir cuatro auditorías distintas.
+
+### Backend DEV
+
+```text
+https://actas-itse-backend-43741751766.us-central1.run.app
+```
+
+Endpoints consumidos:
+
+| Método | Endpoint | Uso |
+|---|---|---|
+| `POST` | `/auth/login` | Autenticar al operador y obtener el token |
+| `GET` | `/mobile/config` | Obtener y validar el local asignado en ITSE |
+| `POST` | `/smart-capture/upload` | Enviar un PDF multipart y procesar el acta |
+
+La carga utiliza `Authorization: Bearer <token>` y `multipart/form-data`. El
+archivo viaja en el campo `file` con MIME `application/pdf`; los datos del
+local se envían como campos adicionales del formulario.
+
+### Actualización pendiente del aplicativo
+
+Los prompts para que Claude Code implemente el flujo móvil están en:
+
+- [Prompts de integración Smart Capture Mobile–ITSE](docs/claude-code-prompts-mobile-itse.md)
+
+Se ejecutan en este orden:
+
+1. Local asignado desde ITSE.
+2. Cuatro fotos, PDF único y carga multipart.
+3. Auditoría, compilación y preparación de la prueba física.
+
+Los documentos de URLs firmadas quedaron marcados como propuesta histórica y
+no deben utilizarse en la integración vigente.
+
+### Ejecutar en el celular de prueba
+
+Con el dispositivo `ZY22H26DL8` conectado:
+
+```powershell
+cd "C:\Users\miguel.mejia\Documents\Farmacias Peruanas\11. actas_itse\smart_capture_platform\apps\mobile"
+
+flutter run -d ZY22H26DL8 `
+  --dart-define=FPS_ACTAS_BASE_URL=https://actas-itse-backend-43741751766.us-central1.run.app
+```
+
+Antes de considerar aprobada la integración debe realizarse una prueba
+autorizada con un usuario de local, cuatro fotografías reales y verificación
+del mismo `id` de auditoría en la sección **Actas procesadas** de ITSE.

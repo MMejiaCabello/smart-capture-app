@@ -207,7 +207,8 @@ class _QualityDetails extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.18),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withOpacity(0.25), width: 0.5),
+            border:
+                Border.all(color: Colors.white.withOpacity(0.25), width: 0.5),
           ),
           child: Text(
             issue,

@@ -1,5 +1,5 @@
 /// Servicio de análisis de calidad de captura.
-/// 
+///
 /// Este servicio proporciona análisis en tiempo real de la calidad de
 /// las imágenes capturadas por la cámara, evaluando nitidez, inclinación,
 /// completitud y confianza de detección.
@@ -60,7 +60,8 @@ class CaptureService {
   void startAnalysis({int intervalMs = 200}) {
     if (_isActive) return;
     if (_qualityController == null) {
-      throw StateError('CaptureService no inicializado. Llame a initialize() primero.');
+      throw StateError(
+          'CaptureService no inicializado. Llame a initialize() primero.');
     }
 
     _isActive = true;
@@ -124,7 +125,7 @@ class CaptureService {
 }
 
 /// Implementación mock del analizador de calidad
-/// 
+///
 /// Esta implementación simula el análisis de calidad para desarrollo
 /// y pruebas. En producción, se reemplazaría con un analizador real
 /// que use procesamiento de imagen o ML.
@@ -151,7 +152,8 @@ class MockQualityAnalyzer implements QualityAnalyzer {
     }
 
     // Interpolar suavemente hacia el estado objetivo
-    _currentQuality = _interpolateQuality(_currentQuality, _targetQuality!, 0.2);
+    _currentQuality =
+        _interpolateQuality(_currentQuality, _targetQuality!, 0.2);
 
     return _currentQuality;
   }
@@ -238,7 +240,7 @@ class MockQualityAnalyzer implements QualityAnalyzer {
 }
 
 /// Analizador de calidad basado en reglas simples
-/// 
+///
 /// Este analizador usa métricas básicas de procesamiento de imagen
 /// para evaluar la calidad. Es una implementación más realista que
 /// el mock pero aún sin ML.
@@ -254,7 +256,8 @@ class RuleBasedQualityAnalyzer implements QualityAnalyzer {
     final hasDocument = variance > 1000 && brightness > 30 && brightness < 230;
 
     // Calcular confianza
-    final confidence = hasDocument ? 0.6 + (variance / 10000).clamp(0.0, 0.4) : 0.0;
+    final confidence =
+        hasDocument ? 0.6 + (variance / 10000).clamp(0.0, 0.4) : 0.0;
 
     // Estimar inclinación (simplificado)
     final tilt = hasDocument ? _estimateTilt(image) : 1.0;

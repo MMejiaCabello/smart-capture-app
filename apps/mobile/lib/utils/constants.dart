@@ -1,5 +1,5 @@
 /// Constantes de la aplicación Smart Capture Platform.
-/// 
+///
 /// Este archivo contiene todas las constantes utilizadas en la aplicación
 /// incluyendo colores, textos, dimensiones y configuraciones.
 library;
@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 /// Colores principales de la aplicación
 class AppColors {
   AppColors._(); // Constructor privado para evitar instanciación
-  
+
   /// Color primario - Azul eléctrico
   static const Color primary = Color(0xFF0057FF);
 
@@ -79,7 +79,7 @@ class AppColors {
 /// Textos utilizados en la interfaz de usuario
 class AppStrings {
   AppStrings._(); // Constructor privado
-  
+
   // Títulos de pantallas
   static const String appName = 'Smart Capture';
   static const String homeTitle = 'Mis Documentos';
@@ -89,7 +89,7 @@ class AppStrings {
   static const String summaryTitle = 'Resumen';
   static const String successTitle = '¡Éxito!';
   static const String errorTitle = 'Error';
-  
+
   // Botones
   static const String btnNewDocument = 'Nuevo Documento';
   static const String btnContinue = 'Continuar';
@@ -104,7 +104,7 @@ class AppStrings {
   static const String btnDelete = 'Eliminar';
   static const String btnCancel = 'Cancelar';
   static const String btnSave = 'Guardar';
-  
+
   // Labels de formulario
   static const String labelStoreId = 'ID de Tienda';
   static const String labelStoreName = 'Nombre de Tienda';
@@ -112,32 +112,32 @@ class AppStrings {
   static const String labelNotes = 'Notas (opcional)';
   static const String labelPageCount = 'Páginas capturadas';
   static const String labelTotalPages = 'Total de páginas';
-  
+
   // Hints de formulario
   static const String hintStoreId = 'Ej: TIENDA-001';
   static const String hintStoreName = 'Ej: Tienda Centro';
   static const String hintMunicipality = 'Ej: Ciudad de México';
   static const String hintNotes = 'Agrega notas adicionales...';
-  
+
   // Validaciones
   static const String validationRequired = 'Este campo es obligatorio';
   static const String validationMinLength = 'Mínimo {0} caracteres';
-  
+
   // Mensajes de calidad (ya definidos en GuidanceType)
   // Ver models/capture_quality.dart
-  
+
   // Indicadores de calidad
   static const String indicatorSharpness = 'Nitidez';
   static const String indicatorTilt = 'Inclinación';
   static const String indicatorCompleteness = 'Completitud';
-  
+
   // Estados de documento
   static const String statusDraft = 'Borrador';
   static const String statusPending = 'Pendiente';
   static const String statusReady = 'Listo';
   static const String statusSubmitted = 'Enviado';
   static const String statusError = 'Error';
-  
+
   // Mensajes de éxito/error
   static const String msgDocumentCreated = 'Documento creado exitosamente';
   static const String msgPageCaptured = 'Página capturada';
@@ -146,10 +146,10 @@ class AppStrings {
   static const String msgNoDocuments = 'No hay documentos';
   static const String msgNoPages = 'No hay páginas capturadas';
   static const String msgDeleteConfirm = '¿Eliminar esta página?';
-  
+
   // Permisos
   static const String permissionCameraTitle = 'Permiso de Cámara';
-  static const String permissionCameraMessage = 
+  static const String permissionCameraMessage =
       'Se necesita acceso a la cámara para capturar documentos';
   static const String permissionSettings = 'Abrir Configuración';
 }
@@ -161,20 +161,20 @@ class AppStrings {
 /// Dimensiones y tamaños utilizados en la aplicación
 class AppDimensions {
   AppDimensions._(); // Constructor privado
-  
+
   // Padding y márgenes
   static const double paddingXS = 4.0;
   static const double paddingS = 8.0;
   static const double paddingM = 16.0;
   static const double paddingL = 24.0;
   static const double paddingXL = 32.0;
-  
+
   // Bordes redondeados
   static const double radiusS = 4.0;
   static const double radiusM = 8.0;
   static const double radiusL = 16.0;
   static const double radiusXL = 24.0;
-  
+
   // Tamaños de fuente
   static const double fontSizeS = 12.0;
   static const double fontSizeM = 14.0;
@@ -182,14 +182,14 @@ class AppDimensions {
   static const double fontSizeXL = 20.0;
   static const double fontSizeXXL = 24.0;
   static const double fontSizeTitle = 28.0;
-  
+
   // Alturas de elementos
   static const double buttonHeight = 48.0;
   static const double inputHeight = 56.0;
   static const double appBarHeight = 56.0;
   static const double indicatorSize = 12.0;
   static const double indicatorSizeLarge = 16.0;
-  
+
   // Marco del documento (proporción A4)
   static const double documentAspectRatio = 210 / 297; // A4
   static const double documentFrameMargin = 32.0;
@@ -204,29 +204,29 @@ class AppDimensions {
 /// Configuración de la cámara y captura
 class CameraConfig {
   CameraConfig._(); // Constructor privado
-  
+
   /// Resolución de la cámara (usar ResolutionPreset del paquete camera)
   /// Valores: low, medium, high, veryHigh, ultraHigh, max
   static const String resolution = 'high';
-  
+
   /// Intervalo de análisis de calidad (ms)
   static const int qualityAnalysisInterval = 200;
-  
+
   /// Umbral de nitidez aceptable
   static const double sharpnessThreshold = 0.7;
-  
+
   /// Umbral de inclinación aceptable
   static const double tiltThreshold = 0.3;
-  
+
   /// Umbral de completitud aceptable
   static const double completenessThreshold = 0.85;
-  
+
   /// Umbral de confianza aceptable
   static const double confidenceThreshold = 0.6;
-  
+
   /// Formato de imagen de salida
   static const String imageFormat = 'jpg';
-  
+
   /// Calidad de compresión JPEG (0-100)
   static const int jpegQuality = 90;
 }
@@ -266,75 +266,57 @@ class ApiConfig {
 // CONFIGURACIÓN DEL SERVICIO EXTERNO fps-web-ms-actas-itse
 // =============================================================================
 
-/// Configuración del servicio OCR/IA externo fps-web-ms-actas-itse.
+/// Contrato móvil del servicio fps-web-ms-actas-itse.
 ///
-/// PASOS PARA COMPLETAR LA INTEGRACIÓN:
-/// 1. Reemplaza los valores TODO con los datos reales del servicio.
-/// 2. Para probar sin recompilar, usa --dart-define en el comando de ejecución:
-///    flutter run \
-///      --dart-define=FPS_ACTAS_BASE_URL=https://mi-servidor.com \
-///      --dart-define=FPS_ACTAS_TOKEN=mi-token-aqui
+/// Las cuatro fotos del acta se convierten en un único PDF y se envían en
+/// una sola petición multipart a `/smart-capture/upload`. ITSE es
+/// responsable de guardarlo en GCS y de procesarlo; el aplicativo nunca
+/// contiene credenciales de Google Cloud ni sube directamente a un bucket
+/// (el flujo de URLs firmadas quedó descartado, ver
+/// `docs/itse-mobile-gcs-contract.md`).
 class FpsActasConfig {
   FpsActasConfig._();
 
-  // ---------------------------------------------------------------------------
-  // TODO #1 — URL BASE
-  // Reemplaza con la URL real del servicio fps-web-ms-actas-itse.
-  // Ejemplo: https://fps-web-ms-actas-itse.farmaciasperuanas.pe
-  // ---------------------------------------------------------------------------
+  /// URL del backend ITSE, sin `/` final.
   static const String baseUrl = String.fromEnvironment(
     'FPS_ACTAS_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8080', // TODO: Cambiar por URL real
+    defaultValue: 'http://10.0.2.2:8080',
   );
 
-  // ---------------------------------------------------------------------------
-  // TODO #2 — ENDPOINT DE SUBIDA
-  // Confirmar el path exacto del endpoint que recibe la imagen/documento.
-  // Ejemplo: /api/v1/actas/upload  o  /upload  o  /process
-  // ---------------------------------------------------------------------------
-  static const String uploadEndpoint = '/api/v1/upload'; // TODO: Verificar path
+  /// Autentica al operador y devuelve `access_token`.
+  static const String loginEndpoint = String.fromEnvironment(
+    'FPS_ACTAS_LOGIN_ENDPOINT',
+    defaultValue: '/auth/login',
+  );
 
-  // ---------------------------------------------------------------------------
-  // TODO #3 — MÉTODO HTTP
-  // Confirmar si es POST (más común) o PUT.
-  // ---------------------------------------------------------------------------
-  static const String uploadMethod = 'POST'; // TODO: Verificar método
+  /// Devuelve el local asignado al operador y valida el token vigente.
+  static const String mobileConfigEndpoint = String.fromEnvironment(
+    'FPS_ACTAS_MOBILE_CONFIG_ENDPOINT',
+    defaultValue: '/mobile/config',
+  );
 
-  // ---------------------------------------------------------------------------
-  // TODO #4 — AUTENTICACIÓN Y HEADERS
-  // Descomentar y completar según el mecanismo de auth del servicio:
-  //   Bearer token:  'Authorization': 'Bearer $token'
-  //   API Key:       'X-Api-Key': '<clave>'
-  //   Basic Auth:    manejarlo en el request, no aquí
-  // Para token configurable via --dart-define=FPS_ACTAS_TOKEN=xxx usa:
-  //   static const _token = String.fromEnvironment('FPS_ACTAS_TOKEN');
-  // ---------------------------------------------------------------------------
-  static const Map<String, String> headers = {
-    'Accept': 'application/json',
-    // TODO: Agregar header de autenticación del servicio
-    // 'Authorization': 'Bearer <TOKEN>',
-  };
+  /// Recibe el PDF único (4 páginas) + metadata del local y dispara la
+  /// auditoría OCR/IA existente en ITSE. Confirmado en el OpenAPI DEV como
+  /// `POST /smart-capture/upload`, respuesta `InformeAnexo6a`.
+  static const String smartCaptureUploadEndpoint = String.fromEnvironment(
+    'FPS_ACTAS_SMART_CAPTURE_UPLOAD_ENDPOINT',
+    defaultValue: '/smart-capture/upload',
+  );
 
-  // ---------------------------------------------------------------------------
-  // TODO #5 — NOMBRE DEL CAMPO MULTIPART PARA LA IMAGEN
-  // Confirmar el nombre del campo en el que el servicio espera recibir el archivo.
-  // Valores comunes: 'file', 'image', 'document', 'foto', 'acta'
-  // ---------------------------------------------------------------------------
-  static const String imageFieldName = 'file'; // TODO: Verificar nombre de campo
+  /// Timeout en segundos para la carga + auditoría síncrona (OCR/IA sobre
+  /// el PDF puede tardar más que una petición JSON normal).
+  static const int uploadTimeoutSeconds = 120;
 
-  // ---------------------------------------------------------------------------
-  // TODO #6 — CAMPOS ADICIONALES DEL FORMULARIO
-  // Si el servicio requiere campos extra en el body multipart, agrégalos
-  // directamente en FpsActasService.submitDocument() en fps_actas_service.dart.
-  // Campos ya incluidos por defecto: store_id, store_name, municipality, notes.
-  // ---------------------------------------------------------------------------
-
-  /// Timeout en segundos para la subida (mayor al default porque las imágenes pesan)
-  static const int timeoutSeconds = 60;
-
-  /// Tamaño máximo de imagen por archivo (10 MB)
-  // TODO: Ajustar según límite real del servicio
+  /// Tamaño máximo de imagen por archivo antes de incluirla en el PDF (10 MB)
   static const int maxImageSizeBytes = 10 * 1024 * 1024;
+
+  /// Lado máximo (px) al que se reduce una foto antes de insertarla en el
+  /// PDF, para no generar archivos excesivamente pesados sin volver
+  /// ilegible el texto del acta.
+  static const int maxImageDimension = 2000;
+
+  /// Calidad JPEG (0-100) usada al recomprimir una foto para el PDF.
+  static const int pdfImageJpegQuality = 85;
 }
 
 // =============================================================================
@@ -366,20 +348,31 @@ class ItseActaPages {
     ItseActaPageInfo(
       pageNumber: 1,
       name: 'Riesgo de Incendio',
-      instruction: 'Hoja con encabezado "ANEXO 6a" — riesgo de incendio e instalaciones eléctricas',
+      instruction:
+          'Hoja con encabezado "ANEXO 6a" — riesgo de incendio e instalaciones eléctricas',
       keyTexts: ['ANEXO 6a', 'RIESGO DE INCENDIO', 'INSTALACIONES ELÉCTRICAS'],
     ),
     ItseActaPageInfo(
       pageNumber: 2,
       name: 'Riesgo de Colapso / Estructuras',
-      instruction: 'Hoja con "RIESGO DE COLAPSO" — estructuras de concreto, albañilería, madera',
-      keyTexts: ['RIESGO DE COLAPSO', 'Estructuras de concreto', 'OFICINAS ADMINISTRATIVAS'],
+      instruction:
+          'Hoja con "RIESGO DE COLAPSO" — estructuras de concreto, albañilería, madera',
+      keyTexts: [
+        'RIESGO DE COLAPSO',
+        'Estructuras de concreto',
+        'OFICINAS ADMINISTRATIVAS'
+      ],
     ),
     ItseActaPageInfo(
       pageNumber: 3,
       name: 'Otros Riesgos / Observaciones',
-      instruction: 'Hoja con "OTROS RIESGOS VINCULADOS" — electrocución, caídas y observaciones',
-      keyTexts: ['OTROS RIESGOS VINCULADOS', 'Riesgo de Electrocución', 'OBSERVACIONES'],
+      instruction:
+          'Hoja con "OTROS RIESGOS VINCULADOS" — electrocución, caídas y observaciones',
+      keyTexts: [
+        'OTROS RIESGOS VINCULADOS',
+        'Riesgo de Electrocución',
+        'OBSERVACIONES'
+      ],
     ),
     ItseActaPageInfo(
       pageNumber: 4,
@@ -402,7 +395,7 @@ class ItseActaPages {
 /// Tema principal de la aplicación
 class AppTheme {
   AppTheme._(); // Constructor privado
-  
+
   /// Tema claro de la aplicación
   static ThemeData get lightTheme {
     return ThemeData(
@@ -479,7 +472,8 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          borderSide: BorderSide(color: AppColors.textSecondary.withOpacity(0.5)),
+          borderSide:
+              BorderSide(color: AppColors.textSecondary.withOpacity(0.5)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
