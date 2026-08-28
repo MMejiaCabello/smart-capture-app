@@ -55,8 +55,8 @@ class CaptureModel {
       id: json['id'],
       filePath: json['filePath'],
       capturedAt: DateTime.parse(json['capturedAt']),
-      uploadedAt: json['uploadedAt'] != null 
-          ? DateTime.parse(json['uploadedAt']) 
+      uploadedAt: json['uploadedAt'] != null
+          ? DateTime.parse(json['uploadedAt'])
           : null,
       status: CaptureStatus.values.firstWhere(
         (e) => e.name == json['status'],

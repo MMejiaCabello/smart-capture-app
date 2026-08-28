@@ -1,5 +1,5 @@
 /// Modelo de calidad de captura para el análisis en tiempo real.
-/// 
+///
 /// Este modelo contiene las métricas de calidad que determinan si una
 /// imagen es apta para captura, incluyendo nitidez, inclinación y
 /// completitud del documento.
@@ -9,19 +9,19 @@ library;
 enum GuidanceType {
   /// No se detecta documento
   noDocument,
-  
+
   /// Confianza baja en la detección
   lowConfidence,
-  
+
   /// Faltan bordes del documento
   incomplete,
-  
+
   /// Documento inclinado
   tilted,
-  
+
   /// Imagen borrosa
   blurry,
-  
+
   /// Todo listo para capturar
   ready,
 }
@@ -55,24 +55,24 @@ class CaptureQuality {
   /// Nivel de nitidez (0.0 - 1.0)
   /// Valores mayores a 0.7 se consideran aceptables
   final double sharpness;
-  
+
   /// Nivel de inclinación (0.0 - 1.0)
   /// 0.0 = perfectamente alineado, 1.0 = muy inclinado
   /// Valores menores a 0.3 se consideran aceptables
   final double tilt;
-  
+
   /// Completitud del documento (0.0 - 1.0)
   /// Qué porcentaje del documento está visible en el marco
   /// Valores mayores a 0.85 se consideran aceptables
   final double completeness;
-  
+
   /// Confianza en la detección del documento (0.0 - 1.0)
   /// Valores mayores a 0.6 se consideran aceptables
   final double confidence;
-  
+
   /// Indica si se detectó un documento en la imagen
   final bool hasDocument;
-  
+
   /// Timestamp del análisis
   final DateTime analyzedAt;
 
@@ -124,10 +124,10 @@ class CaptureQuality {
   /// Verifica si TODAS las condiciones de calidad pasan
   bool get allConditionsPass {
     return hasDocument &&
-           isSharpnessAcceptable &&
-           isTiltAcceptable &&
-           isCompletenessAcceptable &&
-           isConfidenceAcceptable;
+        isSharpnessAcceptable &&
+        isTiltAcceptable &&
+        isCompletenessAcceptable &&
+        isConfidenceAcceptable;
   }
 
   /// Obtiene el tipo de guía basado en el estado actual
@@ -135,23 +135,23 @@ class CaptureQuality {
     if (!hasDocument) {
       return GuidanceType.noDocument;
     }
-    
+
     if (!isConfidenceAcceptable) {
       return GuidanceType.lowConfidence;
     }
-    
+
     if (!isCompletenessAcceptable) {
       return GuidanceType.incomplete;
     }
-    
+
     if (!isTiltAcceptable) {
       return GuidanceType.tilted;
     }
-    
+
     if (!isSharpnessAcceptable) {
       return GuidanceType.blurry;
     }
-    
+
     return GuidanceType.ready;
   }
 
@@ -164,7 +164,7 @@ class CaptureQuality {
   /// Puntuación general de calidad (0.0 - 1.0)
   double get overallScore {
     if (!hasDocument) return 0.0;
-    
+
     return (sharpness + (1.0 - tilt) + completeness + confidence) / 4.0;
   }
 
@@ -214,17 +214,17 @@ class CaptureQuality {
   @override
   String toString() {
     return 'CaptureQuality(sharpness: ${sharpness.toStringAsFixed(2)}, '
-           'tilt: ${tilt.toStringAsFixed(2)}, '
-           'completeness: ${completeness.toStringAsFixed(2)}, '
-           'confidence: ${confidence.toStringAsFixed(2)}, '
-           'hasDocument: $hasDocument)';
+        'tilt: ${tilt.toStringAsFixed(2)}, '
+        'completeness: ${completeness.toStringAsFixed(2)}, '
+        'confidence: ${confidence.toStringAsFixed(2)}, '
+        'hasDocument: $hasDocument)';
   }
 }
 
 /// Clase para almacenar métricas históricas de calidad
 class QualityMetrics {
   final List<CaptureQuality> _history = [];
-  
+
   /// Agrega una métrica al historial
   void add(CaptureQuality quality) {
     _history.add(quality);
@@ -233,28 +233,30 @@ class QualityMetrics {
       _history.removeAt(0);
     }
   }
-  
+
   /// Obtiene el historial completo
   List<CaptureQuality> get history => List.unmodifiable(_history);
-  
+
   /// Obtiene la última métrica registrada
   CaptureQuality? get last => _history.isNotEmpty ? _history.last : null;
-  
+
   /// Calcula el promedio de nitidez
   double get averageSharpness {
     if (_history.isEmpty) return 0.0;
-    return _history.map((q) => q.sharpness).reduce((a, b) => a + b) / _history.length;
+    return _history.map((q) => q.sharpness).reduce((a, b) => a + b) /
+        _history.length;
   }
-  
+
   /// Calcula el promedio de inclinación
   double get averageTilt {
     if (_history.isEmpty) return 1.0;
-    return _history.map((q) => q.tilt).reduce((a, b) => a + b) / _history.length;
+    return _history.map((q) => q.tilt).reduce((a, b) => a + b) /
+        _history.length;
   }
-  
+
   /// Limpia el historial
   void clear() => _history.clear();
-  
+
   /// Cantidad de mediciones almacenadas
   int get count => _history.length;
 }

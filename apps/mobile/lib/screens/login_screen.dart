@@ -1,13 +1,15 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-import '../models/local.dart';
+import '../models/mobile_config.dart';
+import '../services/auth_service.dart';
 import '../utils/constants.dart';
-import 'home_screen.dart';
+import 'local_confirmation_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// Mensaje a mostrar al entrar (por ejemplo, cuando [SessionGateScreen]
+  /// redirige aquí porque el token expiró o ITSE retiró la asignación).
+  final String? mensajeInicial;
+
+  const LoginScreen({super.key, this.mensajeInicial});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -17,9 +19,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final AuthService _authService = AuthService();
   bool _cargando = false;
   bool _mostrarPassword = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _error = widget.mensajeInicial;
+  }
 
   @override
   void dispose() {
@@ -30,73 +39,38 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _cargando = true; _error = null; });
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
 
     try {
-      final uri = Uri.parse('${FpsActasConfig.baseUrl}/auth/login');
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': _emailCtrl.text.trim(),
-          'password': _passwordCtrl.text,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final config = await _authService.loginAndFetchConfig(
+        email: _emailCtrl.text.trim(),
+        password: _passwordCtrl.text,
+      );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final token = data['access_token'] as String;
-        final user = data['user'] as Map<String, dynamic>;
-        final role = user['role'] as String? ?? '';
-        final assignedLocalCode = user['assigned_local'] as String? ?? '';
-
-        if (role != 'local_user') {
-          setState(() {
-            _error = 'Esta cuenta no tiene permisos para la app móvil.';
-            _cargando = false;
-          });
-          return;
-        }
-
-        if (assignedLocalCode.isEmpty) {
-          setState(() {
-            _error = 'Tu cuenta no tiene un local asignado. Contacta al administrador.';
-            _cargando = false;
-          });
-          return;
-        }
-
-        // Buscar el local completo en los assets
-        final locales = await Local.cargarDesdeAssets();
-        final local = locales.where((l) => l.codigoLocal == assignedLocalCode).firstOrNull;
-
-        if (local == null) {
-          setState(() {
-            _error = 'Local "$assignedLocalCode" no encontrado. Contacta al administrador.';
-            _cargando = false;
-          });
-          return;
-        }
-
-        // Guardar sesión en SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', token);
-        await prefs.setString('auth_user_email', user['email'] as String? ?? '');
-        await prefs.setString('local_configurado', jsonEncode(local.toJson()));
-
-        if (!mounted) return;
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-          (_) => false,
-        );
-      } else if (response.statusCode == 401) {
-        setState(() { _error = 'Correo o contraseña incorrectos.'; });
-      } else {
-        setState(() { _error = 'Error al conectar con el servidor (${response.statusCode}).'; });
-      }
-    } on Exception catch (e) {
-      setState(() { _error = 'No se pudo conectar al servidor. Verifica tu red.\n($e)'; });
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LocalConfirmationScreen(config: config),
+        ),
+        (_) => false,
+      );
+    } on NoLocalAssignedException catch (e) {
+      setState(() => _error = e.message);
+    } on SessionExpiredException catch (e) {
+      setState(() => _error = e.message);
+    } on MalformedConfigException catch (e) {
+      setState(() => _error = e.message);
+    } on AuthException catch (e) {
+      setState(() => _error = e.message);
+    } catch (e) {
+      setState(
+        () =>
+            _error = 'No se pudo conectar al servidor. Verifica tu red.\n($e)',
+      );
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -133,7 +107,11 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.document_scanner_outlined, color: Colors.white, size: 48),
+          const Icon(
+            Icons.document_scanner_outlined,
+            color: Colors.white,
+            size: 48,
+          ),
           const SizedBox(height: AppDimensions.paddingM),
           const Text(
             'Smart Capture',
@@ -190,8 +168,11 @@ class _LoginScreenState extends State<LoginScreen> {
               labelText: 'Contraseña',
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                icon: Icon(_mostrarPassword ? Icons.visibility_off : Icons.visibility),
-                onPressed: () => setState(() => _mostrarPassword = !_mostrarPassword),
+                icon: Icon(
+                  _mostrarPassword ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () =>
+                    setState(() => _mostrarPassword = !_mostrarPassword),
               ),
               border: const OutlineInputBorder(),
               filled: true,
@@ -218,7 +199,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   Expanded(
                     child: Text(
                       _error!,
-                      style: TextStyle(color: AppColors.error, fontSize: AppDimensions.fontSizeS),
+                      style: TextStyle(
+                        color: AppColors.error,
+                        fontSize: AppDimensions.fontSizeS,
+                      ),
                     ),
                   ),
                 ],
@@ -241,9 +225,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? const SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Text('Iniciar sesión', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  : const Text(
+                      'Iniciar sesión',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],

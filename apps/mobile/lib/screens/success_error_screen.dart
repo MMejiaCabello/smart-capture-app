@@ -1,5 +1,5 @@
 /// Pantalla de resultado (éxito o error).
-/// 
+///
 /// Esta pantalla muestra el resultado final del proceso de envío,
 /// ya sea exitoso o con error, con opciones para continuar.
 library;
@@ -40,7 +40,8 @@ class SuccessErrorScreen extends StatelessWidget {
       onWillPop: () async => false,
       child: Scaffold(
         body: SafeArea(
-          child: isSuccess ? _buildSuccessView(context) : _buildErrorView(context),
+          child:
+              isSuccess ? _buildSuccessView(context) : _buildErrorView(context),
         ),
       ),
     );
@@ -59,9 +60,9 @@ class SuccessErrorScreen extends StatelessWidget {
         children: [
           // Icono de éxito animado
           _AnimatedSuccessIcon(),
-          
+
           const SizedBox(height: AppDimensions.paddingXL),
-          
+
           // Título
           const Text(
             AppStrings.successTitle,
@@ -71,9 +72,9 @@ class SuccessErrorScreen extends StatelessWidget {
               color: AppColors.success,
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.paddingM),
-          
+
           // Mensaje
           const Text(
             AppStrings.msgDocumentSubmitted,
@@ -83,9 +84,9 @@ class SuccessErrorScreen extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.paddingXL),
-          
+
           // Detalles del documento enviado
           if (document != null) ...[
             _buildSuccessDetails(),
@@ -100,7 +101,7 @@ class SuccessErrorScreen extends StatelessWidget {
 
           // Espacio flexible
           const Spacer(),
-          
+
           // Botones de acción
           _buildSuccessButtons(context),
         ],
@@ -143,9 +144,10 @@ class SuccessErrorScreen extends StatelessWidget {
     );
   }
 
-  /// Muestra el resultado del servicio OCR/IA en un card expandible.
+  /// Muestra el resultado de la auditoría (InformeAnexo6a) en un card.
   Widget _buildOcrResultCard(OcrResult result) {
-    final taskLabel = result.taskId != null ? 'ID tarea: ${result.taskId}' : null;
+    final taskLabel =
+        result.taskId != null ? 'ID de auditoría: ${result.taskId}' : null;
     final confidenceLabel = result.confidence != null
         ? 'Confianza: ${(result.confidence! * 100).toStringAsFixed(0)}%'
         : null;
@@ -167,7 +169,7 @@ class SuccessErrorScreen extends StatelessWidget {
                   size: 18, color: AppColors.primary),
               const SizedBox(width: AppDimensions.paddingS),
               const Text(
-                'Resultado del servicio OCR',
+                'Resultado de la auditoría ITSE',
                 style: TextStyle(
                   fontSize: AppDimensions.fontSizeM,
                   fontWeight: FontWeight.w600,
@@ -201,6 +203,25 @@ class SuccessErrorScreen extends StatelessWidget {
             result.displaySummary,
             style: const TextStyle(fontSize: AppDimensions.fontSizeS),
           ),
+          const SizedBox(height: AppDimensions.paddingS),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.info_outline,
+                  size: 14, color: AppColors.textSecondary),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  'Esta acta aparecerá en "Actas procesadas" en unos minutos.',
+                  style: TextStyle(
+                    fontSize: AppDimensions.fontSizeS,
+                    color: AppColors.textSecondary.withOpacity(0.9),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -226,9 +247,9 @@ class SuccessErrorScreen extends StatelessWidget {
             label: const Text(AppStrings.btnNewDocument),
           ),
         ),
-        
+
         const SizedBox(height: AppDimensions.paddingM),
-        
+
         // Botón secundario: Volver al inicio
         SizedBox(
           width: double.infinity,
@@ -274,9 +295,9 @@ class SuccessErrorScreen extends StatelessWidget {
               color: AppColors.error,
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.paddingXL),
-          
+
           // Título
           const Text(
             AppStrings.errorTitle,
@@ -286,9 +307,9 @@ class SuccessErrorScreen extends StatelessWidget {
               color: AppColors.error,
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.paddingM),
-          
+
           // Mensaje
           const Text(
             AppStrings.msgSubmitError,
@@ -298,9 +319,9 @@ class SuccessErrorScreen extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.paddingL),
-          
+
           // Detalles del error
           if (errorMessage != null) ...[
             Container(
@@ -333,10 +354,10 @@ class SuccessErrorScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppDimensions.paddingXL),
           ],
-          
+
           // Espacio flexible
           const Spacer(),
-          
+
           // Botones de acción
           _buildErrorButtons(context),
         ],
@@ -363,9 +384,9 @@ class SuccessErrorScreen extends StatelessWidget {
             ),
           ),
         ),
-        
+
         const SizedBox(height: AppDimensions.paddingM),
-        
+
         // Botón secundario: Volver al resumen
         SizedBox(
           width: double.infinity,
@@ -378,9 +399,9 @@ class SuccessErrorScreen extends StatelessWidget {
             label: const Text('Volver al Resumen'),
           ),
         ),
-        
+
         const SizedBox(height: AppDimensions.paddingM),
-        
+
         // Botón terciario: Cancelar
         TextButton.icon(
           onPressed: () {

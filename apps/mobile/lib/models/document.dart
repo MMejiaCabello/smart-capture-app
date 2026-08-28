@@ -1,5 +1,5 @@
 /// Modelo de datos para un documento en el sistema Smart Capture Platform.
-/// 
+///
 /// Este modelo representa la información completa de un documento que está
 /// siendo procesado, incluyendo metadatos, páginas capturadas y estado.
 library;
@@ -81,16 +81,16 @@ class CapturedPage {
 enum DocumentStatus {
   /// Documento en creación, aún no se han capturado páginas
   draft,
-  
+
   /// Documento con páginas capturadas, pendiente de revisión
   pendingReview,
-  
+
   /// Documento listo para envío
   readyToSubmit,
-  
+
   /// Documento enviado exitosamente
   submitted,
-  
+
   /// Error en el envío
   error,
 }
@@ -99,31 +99,31 @@ enum DocumentStatus {
 class Document {
   /// Identificador único del documento
   final String id;
-  
+
   /// ID de la tienda
   final String storeId;
-  
+
   /// Nombre de la tienda
   final String storeName;
-  
+
   /// Municipio donde se encuentra la tienda
   final String municipality;
-  
+
   /// Notas adicionales sobre el documento
   final String notes;
-  
+
   /// Lista de páginas capturadas
   final List<CapturedPage> pages;
-  
+
   /// Estado actual del documento
   final DocumentStatus status;
-  
+
   /// Fecha de creación del documento
   final DateTime createdAt;
-  
+
   /// Fecha de última actualización
   final DateTime updatedAt;
-  
+
   /// Mensaje de error (si aplica)
   final String? errorMessage;
 
@@ -192,9 +192,8 @@ class Document {
 
   /// Reemplaza una página existente
   Document replacePage(String pageId, CapturedPage newPage) {
-    final updatedPages = pages.map((p) => 
-      p.id == pageId ? newPage : p
-    ).toList();
+    final updatedPages =
+        pages.map((p) => p.id == pageId ? newPage : p).toList();
     return copyWith(
       pages: updatedPages,
       updatedAt: DateTime.now(),
@@ -204,9 +203,9 @@ class Document {
   /// Elimina una página del documento
   Document removePage(String pageId) {
     final updatedPages = pages.where((p) => p.id != pageId).toList();
-    final newStatus = updatedPages.isEmpty 
-      ? DocumentStatus.draft 
-      : DocumentStatus.pendingReview;
+    final newStatus = updatedPages.isEmpty
+        ? DocumentStatus.draft
+        : DocumentStatus.pendingReview;
     return copyWith(
       pages: updatedPages,
       updatedAt: DateTime.now(),
@@ -248,8 +247,9 @@ class Document {
       municipality: json['municipality'] as String,
       notes: json['notes'] as String? ?? '',
       pages: (json['pages'] as List<dynamic>?)
-          ?.map((p) => CapturedPage.fromJson(p as Map<String, dynamic>))
-          .toList() ?? [],
+              ?.map((p) => CapturedPage.fromJson(p as Map<String, dynamic>))
+              .toList() ??
+          [],
       status: DocumentStatus.values.byName(json['status'] as String),
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),

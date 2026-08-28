@@ -1,38 +1,38 @@
-/// Modelo de respuesta del servicio OCR/IA fps-web-ms-actas-itse.
+/// Resultado de enviar el acta ITSE a `POST /smart-capture/upload`.
+///
+/// En éxito envuelve el [InformeAnexo6a] devuelto por ITSE; en error solo
+/// trae un mensaje accionable para mostrar en pantalla (ver
+/// [FpsActasService] en `services/fps_actas_service.dart`).
 library;
 
-/// Resultado de procesamiento de una imagen por el servicio externo.
-///
-/// La estructura exacta depende del contrato de fps-web-ms-actas-itse.
-/// Los campos marcados TODO deben ajustarse una vez confirmado el contrato.
+import 'informe_anexo6a.dart';
+
 class OcrResult {
-  /// true si el servicio procesó la imagen correctamente
+  /// true si ITSE devolvió HTTP 200 con un informe válido.
   final bool success;
 
-  /// Identificador asignado por el servicio (task_id, document_id, etc.)
-  // TODO: Confirmar nombre del campo ID en la respuesta real
+  /// Identificador de la auditoría (`InformeAnexo6a.id`) cuando hay éxito.
   final String? taskId;
 
-  /// Datos extraídos del documento (estructura libre según el servicio)
-  // TODO: Tipar los campos una vez conocida la respuesta real
-  final Map<String, dynamic>? extractedData;
-
-  /// Mensaje del servicio (descripción de éxito o de error)
+  /// Mensaje amigable: motivo de error, o resumen en éxito.
   final String? message;
 
-  /// Nivel de confianza del OCR, 0.0–1.0, si el servicio lo incluye
+  /// Confianza global de extracción (0.0–1.0), si ITSE la incluyó.
   final double? confidence;
 
-  /// Respuesta JSON completa tal como la devuelve el servicio
+  /// JSON completo de la respuesta de ITSE, para diagnóstico seguro.
   final Map<String, dynamic>? rawResponse;
 
-  OcrResult({
+  /// Informe completo, tipado, cuando el envío fue exitoso.
+  final InformeAnexo6a? informe;
+
+  const OcrResult({
     required this.success,
     this.taskId,
-    this.extractedData,
     this.message,
     this.confidence,
     this.rawResponse,
+    this.informe,
   });
 
   /// Crea un OcrResult de error con mensaje amigable.
@@ -40,67 +40,47 @@ class OcrResult {
     return OcrResult(success: false, message: message);
   }
 
-  /// Parsea la respuesta JSON del servicio.
-  ///
-  /// TODO: Ajustar los nombres de campos al contrato real de fps-web-ms-actas-itse.
-  /// Ejemplo esperado (completar con el contrato real):
-  /// {
-  ///   "success": true,
-  ///   "task_id": "abc-123",
-  ///   "data": { ... campos extraídos ... },
-  ///   "message": "Procesado correctamente",
-  ///   "confidence": 0.95
-  /// }
-  factory OcrResult.fromJson(Map<String, dynamic> json) {
+  /// Crea un OcrResult de éxito a partir del informe devuelto por ITSE.
+  factory OcrResult.fromInforme(InformeAnexo6a informe) {
     return OcrResult(
-      success: _parseSuccess(json),
-      // TODO: Ajustar nombres de campo según contrato real
-      taskId: json['task_id'] as String? ??
-          json['id'] as String? ??
-          json['document_id'] as String?,
-      extractedData: json['data'] as Map<String, dynamic>? ??
-          json['extracted_data'] as Map<String, dynamic>? ??
-          json['result'] as Map<String, dynamic>? ??
-          json['ocr_result'] as Map<String, dynamic>?,
-      message: json['message'] as String? ?? json['msg'] as String?,
-      confidence: (json['confidence'] as num?)?.toDouble(),
-      rawResponse: json,
+      success: true,
+      taskId: informe.id,
+      confidence: informe.extractionConfidence,
+      message: _buildMessage(informe),
+      rawResponse: informe.raw,
+      informe: informe,
     );
   }
 
-  static bool _parseSuccess(Map<String, dynamic> json) {
-    final s = json['success'];
-    if (s is bool) return s;
-    final status = json['status'] as String?;
-    if (status != null) {
-      final lower = status.toLowerCase();
-      return lower == 'success' || lower == 'ok' || lower == 'completed';
+  static String _buildMessage(InformeAnexo6a informe) {
+    final resultado = informe.resultadoFinal;
+    if (informe.id != null && resultado != null) {
+      return 'Auditoría ${informe.id} registrada: $resultado.';
     }
-    return false;
+    if (resultado != null) return 'Acta procesada: $resultado.';
+    return 'Acta procesada correctamente.';
   }
 
   /// Resumen legible para mostrar en pantalla.
   String get displaySummary {
-    if (extractedData != null && extractedData!.isNotEmpty) {
-      final buffer = StringBuffer();
-      for (final entry in extractedData!.entries.take(5)) {
-        final key = entry.key.replaceAll('_', ' ');
-        buffer.writeln('$key: ${entry.value}');
-      }
-      if (extractedData!.length > 5) {
-        buffer.write('... y ${extractedData!.length - 5} campos más');
-      }
-      return buffer.toString().trim();
+    final result = informe;
+    if (result == null) {
+      if (message != null && message!.isNotEmpty) return message!;
+      return success ? 'Procesado correctamente.' : 'Sin detalle de respuesta.';
     }
-    if (message != null && message!.isNotEmpty) return message!;
-    return success ? 'Procesado correctamente.' : 'Sin detalle de respuesta.';
+    final buffer = StringBuffer();
+    if (result.establecimiento != null) {
+      buffer.writeln('Establecimiento: ${result.establecimiento}');
+    }
+    if (result.resultadoFinal != null) {
+      buffer.writeln('Resultado: ${result.resultadoFinal}');
+    }
+    if (result.lowConfidenceFields.isNotEmpty) {
+      buffer.writeln(
+        '${result.lowConfidenceFields.length} campo(s) requieren revisión manual.',
+      );
+    }
+    final text = buffer.toString().trim();
+    return text.isEmpty ? 'Acta procesada correctamente.' : text;
   }
-
-  Map<String, dynamic> toJson() => {
-        'success': success,
-        if (taskId != null) 'task_id': taskId,
-        if (extractedData != null) 'data': extractedData,
-        if (message != null) 'message': message,
-        if (confidence != null) 'confidence': confidence,
-      };
 }

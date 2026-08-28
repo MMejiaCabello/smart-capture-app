@@ -1,5 +1,5 @@
 /// Pantalla de creación de documento.
-/// 
+///
 /// Esta pantalla permite al usuario ingresar los datos iniciales del
 /// documento: ID de tienda, nombre, municipio y notas opcionales.
 library;
@@ -23,13 +23,13 @@ class CreateDocumentScreen extends StatefulWidget {
 class _CreateDocumentScreenState extends State<CreateDocumentScreen> {
   /// Clave del formulario para validación
   final _formKey = GlobalKey<FormState>();
-  
+
   /// Controladores de texto
   final _storeIdController = TextEditingController();
   final _storeNameController = TextEditingController();
   final _municipalityController = TextEditingController();
   final _notesController = TextEditingController();
-  
+
   bool _isLoading = false;
   Local? _localConfigurado;
 
@@ -98,9 +98,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen> {
               validator: _validateRequired,
               textInputAction: TextInputAction.next,
             ),
-            
+
             const SizedBox(height: AppDimensions.paddingM),
-            
+
             // Campo: Nombre de Tienda
             _buildTextField(
               controller: _storeNameController,
@@ -110,9 +110,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen> {
               validator: _validateRequired,
               textInputAction: TextInputAction.next,
             ),
-            
+
             const SizedBox(height: AppDimensions.paddingM),
-            
+
             // Campo: Municipio
             _buildTextField(
               controller: _municipalityController,
@@ -122,9 +122,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen> {
               validator: _validateRequired,
               textInputAction: TextInputAction.next,
             ),
-            
+
             const SizedBox(height: AppDimensions.paddingM),
-            
+
             // Campo: Notas (opcional)
             _buildTextField(
               controller: _notesController,
@@ -134,9 +134,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen> {
               maxLines: 3,
               textInputAction: TextInputAction.done,
             ),
-            
+
             const SizedBox(height: AppDimensions.paddingXL),
-            
+
             // Botón continuar
             _buildContinueButton(),
           ],

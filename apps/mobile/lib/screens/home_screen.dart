@@ -1,5 +1,5 @@
 /// Pantalla principal - Lista de documentos.
-/// 
+///
 /// Esta pantalla muestra la lista de documentos creados por el usuario
 /// y proporciona acceso para crear nuevos documentos.
 library;
@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/document.dart';
 import '../models/local.dart';
+import '../services/auth_service.dart';
 import '../utils/constants.dart';
 import 'create_document_screen.dart';
 import 'login_screen.dart';
@@ -142,17 +143,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white),
             child: const Text('Cerrar sesión'),
           ),
         ],
       ),
     );
     if (confirmar == true && mounted) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('auth_token');
-      await prefs.remove('auth_user_email');
-      await prefs.remove('local_configurado');
+      await AuthService().logout();
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
@@ -313,7 +313,7 @@ class _DocumentCard extends StatelessWidget {
                   // Icono de estado
                   _StatusIcon(status: document.status),
                   const SizedBox(width: AppDimensions.paddingM),
-                  
+
                   // Información principal
                   Expanded(
                     child: Column(
@@ -341,7 +341,7 @@ class _DocumentCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  
+
                   // Contador de páginas
                   if (document.hasPages)
                     Container(
@@ -351,7 +351,8 @@ class _DocumentCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusS),
+                        borderRadius:
+                            BorderRadius.circular(AppDimensions.radiusS),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -375,9 +376,9 @@ class _DocumentCard extends StatelessWidget {
                     ),
                 ],
               ),
-              
+
               const Divider(height: AppDimensions.paddingL),
-              
+
               // Información adicional
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -437,7 +438,7 @@ class _StatusIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final config = _getStatusConfig();
-    
+
     return Container(
       width: 48,
       height: 48,
